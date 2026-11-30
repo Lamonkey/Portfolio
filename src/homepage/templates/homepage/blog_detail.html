@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ entry.title }} · Jesse Chen</title>
+    {% if entry.is_draft %}<meta name="robots" content="noindex" />{% endif %}
     <meta name="description" content="{{ entry.meta_description }}" />
     <meta property="og:type" content="article" />
     <meta property="og:title" content="{{ entry.title }} · Jesse Chen" />
@@ -27,6 +28,9 @@
   <body class="software-detail-body">
     <div class="page-shell detail-shell">
       <a class="back-link" href="{% url 'homepage:blog-list' %}">← Back to blog</a>
+      {% if entry.is_draft %}
+      <p class="draft-banner">Draft: only you can see this page. Publish it in the admin to make it public.</p>
+      {% endif %}
       <article class="detail-card app-detail">
         <header class="detail-hero">
           <div class="detail-hero-text">

@@ -43,6 +43,13 @@ class Project(models.Model):
         width_field=None,
         max_length=None)
     type = models.CharField(max_length=64, blank=True)
+    published = models.BooleanField(
+        default=True,
+        help_text=(
+            "If False, the project is a draft: hidden from /projects/, the landing page, "
+            "and its detail page 404s for visitors. Signed-in staff can still preview it."
+        ),
+    )
 
     def toDict(self):
         return {'title': self.title.title(),

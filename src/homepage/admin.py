@@ -68,9 +68,11 @@ class BlogPostAdmin(admin.ModelAdmin):
 
 @admin.register(Project)
 class ProjectAdmin(admin.ModelAdmin):
-    list_display = ("title", "subtitle", "type", "image", "link")
+    list_display = ("title", "subtitle", "published", "type", "link")
+    list_filter = ("published",)
     search_fields = ("title", "subtitle", "meta_description")
     fields = (
+        "published",
         "title",
         "subtitle",
         "description",
