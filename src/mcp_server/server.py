@@ -109,6 +109,7 @@ def _project_to_dict(project, include_description: bool) -> dict:
         "link": project.link,
         "github_link": project.github_link,
         "image_url": image_url,
+        "published": project.published,
     }
     if include_description:
         data["description"] = project.description
@@ -118,7 +119,10 @@ def _project_to_dict(project, include_description: bool) -> dict:
 
 @mcp.tool()
 async def list_projects() -> list[dict]:
-    """List every portfolio project with summary fields (no description body)."""
+    """List every portfolio project with summary fields (no description body).
+
+    Includes drafts; check each row's `published` flag.
+    """
     from homepage.models import Project
 
     def _fetch():
@@ -157,8 +161,12 @@ async def create_project(
     github_link: Optional[str] = None,
     description: Optional[str] = None,
     meta_description: str = "",
+    published: bool = True,
 ) -> dict:
     """Create a new portfolio project.
+
+    Set `published=False` to save it as a draft: hidden from the public site
+    until it is published (staff can still preview the detail page).
 
     `subtitle` is a short one-liner shown on the list-page card.
     `description` is the long-form story/markdown shown on the detail page.
@@ -179,6 +187,7 @@ async def create_project(
             github_link=github_link,
             description=description,
             meta_description=meta_description,
+            published=published,
         )
         return _project_to_dict(project, include_description=True)
 
@@ -195,6 +204,7 @@ async def update_project(
     github_link: Optional[str] = None,
     description: Optional[str] = None,
     meta_description: Optional[str] = None,
+    published: Optional[bool] = None,
 ) -> dict:
     """Partial-update an existing project. Only fields explicitly passed (non-null) are written.
 
@@ -221,6 +231,8 @@ async def update_project(
             project.description = description
         if meta_description is not None:
             project.meta_description = meta_description
+        if published is not None:
+            project.published = published
         project.save()
         return _project_to_dict(project, include_description=True)
 

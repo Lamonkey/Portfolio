@@ -483,3 +483,13 @@ body.software-detail-body {
     padding: 2rem 1rem 3rem;
   }
 }
+
+.draft-banner {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed #c08a00;
+  border-radius: 10px;
+  background: #fff6db;
+  color: #6b4d00;
+  font-size: 0.9rem;
+}

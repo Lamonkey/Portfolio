@@ -36,10 +36,10 @@ Defined in [`src/mcp_server/server.py`](../src/mcp_server/server.py) using the F
 
 | Tool | Args | Returns | Description |
 |---|---|---|---|
-| `list_projects` | none | `list[dict]` | Every `Project` row ordered newest-first. Summary fields (incl. `subtitle`) only — `description` and `meta_description` are omitted to keep responses small. |
+| `list_projects` | none | `list[dict]` | Every `Project` row ordered newest-first, drafts included (see `published`). Summary fields (incl. `subtitle`, `published`) only — `description` and `meta_description` are omitted to keep responses small. |
 | `get_project` | `project_id: int` | `dict` | Full details for one project including the raw markdown `description` and `meta_description`. Raises `ValueError` if no project has that id. |
-| `create_project` | `title: str`, optional `subtitle`, `type`, `link`, `github_link`, `description`, `meta_description` | `dict` | Creates a new project and returns its full details (including the assigned `id`). Image upload is **not** supported via MCP — the project is created without an image (`image_url` will be `null`). |
-| `update_project` | `project_id: int`, optional `title`, `subtitle`, `type`, `link`, `github_link`, `description`, `meta_description` | `dict` | Partial update — only fields explicitly passed (non-null) are written; everything else is left untouched. To clear a field, pass an empty string. Raises `ValueError` if no project has that id. |
+| `create_project` | `title: str`, optional `subtitle`, `type`, `link`, `github_link`, `description`, `meta_description`, `published` | `dict` | Creates a new project (pass `published=false` for a draft) and returns its full details (including the assigned `id`). Image upload is **not** supported via MCP — the project is created without an image (`image_url` will be `null`). |
+| `update_project` | `project_id: int`, optional `title`, `subtitle`, `type`, `link`, `github_link`, `description`, `meta_description`, `published` | `dict` | Partial update — only fields explicitly passed (non-null) are written; everything else is left untouched. To clear a field, pass an empty string. Raises `ValueError` if no project has that id. |
 | `delete_project` | `project_id: int` | `dict` | Deletes the project. Returns `{"deleted": true, "id": ..., "title": ...}` for confirmation. Raises `ValueError` if no project has that id. |
 | `list_posts` | optional `include_unpublished: bool` | `list[dict]` | List blog posts, newest-first. Returns summary fields only — `content_markdown` and `meta_description` are omitted. Drafts (`published=False`) are hidden unless `include_unpublished=true`. |
 | `get_post` | `slug: str` | `dict` | Full details for one blog post including the markdown body. Raises `ValueError` if no post has that slug. |
@@ -52,6 +52,7 @@ Defined in [`src/mcp_server/server.py`](../src/mcp_server/server.py) using the F
 - **`title`** — display name, max 64 chars.
 - **`subtitle`** — short one-liner shown on the list-page card (max 200 chars). If empty, the card falls back to a truncated `description`.
 - **`description`** — long-form markdown rendered on the detail page. The "story" of the project.
+- **`published`** — `false` makes the project a draft: hidden from `/projects/` and the landing page, and its detail page 404s unless you're signed in as staff.
 - **`meta_description`** — SEO snippet (max 160 chars) used in `<meta name="description">`, `og:description`, and `twitter:description`. If empty, falls back to `subtitle`, then to a truncated `description`.
 
 All tools wrap synchronous ORM calls in `asgiref.sync.sync_to_async` so they don't block the event loop.

@@ -57,7 +57,7 @@ def home(request):
 def index(request):
 
     # getting raw label
-    raw_labels = [x.type for x in Project.objects.all()]
+    raw_labels = [x.type for x in Project.objects.filter(published=True)]
 
     # split label based on space
     labels = []
@@ -74,7 +74,7 @@ def index(request):
     # convert label to (label,raw label)
     for label in labels:
         labels_pair.append((label, convert_label(label)))
-    project_list = [project.toDict() for project in Project.objects.all()]
+    project_list = [project.toDict() for project in Project.objects.filter(published=True)]
     return render(request, "homepage/index.html", {
         # send unique labels only
         "labels": labels_pair,
@@ -182,8 +182,13 @@ def software_log(request):
     })
 
 
+def _can_preview_drafts(request) -> bool:
+    user = getattr(request, "user", None)
+    return bool(user and user.is_authenticated and user.is_staff)
+
+
 def software_log_detail(request, slug):
-    entries = _build_project_entries()
+    entries = _build_project_entries(include_drafts=_can_preview_drafts(request))
     entry = next((entry for entry in entries if entry["slug"] == slug), None)
     if not entry:
         raise Http404("Project not found")
@@ -211,8 +216,10 @@ def privacy_policy_detail(request, slug):
     })
 
 
-def _build_project_entries():
+def _build_project_entries(include_drafts: bool = False):
     projects = Project.objects.prefetch_related("privacy_policies").all().order_by('-id')
+    if not include_drafts:
+        projects = projects.filter(published=True)
     entries = []
 
     for project in projects:
@@ -259,6 +266,7 @@ def _build_project_entries():
             "github_link": project.github_link,
             "image_url": image_url,
             "privacy_policy_slug": primary_policy.slug if primary_policy else None,
+            "is_draft": not project.published,
         })
 
     return entries
@@ -299,7 +307,8 @@ def blog_list(request):
 
 
 def blog_detail(request, slug):
-    post = get_object_or_404(BlogPost, slug=slug, published=True)
+    posts = BlogPost.objects.all() if _can_preview_drafts(request) else BlogPost.objects.filter(published=True)
+    post = get_object_or_404(posts, slug=slug)
     subtitle = (post.subtitle or "").strip()
     summary = _build_blog_summary(post)
     meta_description = (
@@ -315,6 +324,7 @@ def blog_detail(request, slug):
         "meta_description": meta_description,
         "content_html": render_markdown(post.content_markdown or ""),
         "published_at": post.published_at,
+        "is_draft": not post.published,
     }
     return render(request, "homepage/blog_detail.html", {
         "entry": entry,
